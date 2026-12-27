@@ -85,3 +85,6 @@ small { display: block; margin-top: 11px; color: #999481; line-height: 1.55; fon
 .setting-row { display:flex; gap:8px; align-items:center; margin:10px 0; }
 .terminal-nearby { border-color:#e6bd6a; }
 @media(max-width:560px) { .watch-toggle { top:108px; right:12px; } .game-panel { top:154px; right:8px; width:min(340px,calc(100vw - 16px)); } }
+
+.terminal-hint { display:none; color:#e7c16e; margin:10px 0 0; padding:8px; background:#dca74718; border:1px solid #dca74755; }
+.terminal-hint.visible { display:block; }
