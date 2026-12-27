@@ -1,3 +1,4 @@
+import * as CANNON from "cannon-es";
 import * as THREE from "three";
 
 const LEVELS = [
@@ -8,8 +9,8 @@ const LEVELS = [
 ];
 const XP_PER_LEVEL = 100;
 const SAVE_KEY = "shafted-progress-v1";
-
 interface SavedProgress { xp: number; oreNuts: number; streak: number; lastVisit: string; bestTower: number }
+
 const todayKey = () => new Date().toISOString().slice(0, 10);
 function loadProgress(): SavedProgress {
   try {
@@ -24,7 +25,7 @@ function loadProgress(): SavedProgress {
         bestTower: Math.max(0, Number(value.bestTower) || 0)
       };
     }
-  } catch { /* Ignore damaged local save data and start clean. */ }
+  } catch { /* Recover from invalid local save data. */ }
   return { xp: 0, oreNuts: 0, streak: 0, lastVisit: "", bestTower: 0 };
 }
 
@@ -33,7 +34,7 @@ export interface GameSystems {
   dispose(): void;
 }
 
-export function createGameSystems(app: HTMLElement, scene: THREE.Scene): GameSystems {
+export function createGameSystems(app: HTMLElement, scene: THREE.Scene, world: CANNON.World): GameSystems {
   const progress = loadProgress();
   const today = todayKey();
   if (progress.lastVisit !== today) {
@@ -41,7 +42,9 @@ export function createGameSystems(app: HTMLElement, scene: THREE.Scene): GameSys
     progress.streak = progress.lastVisit === yesterday ? progress.streak + 1 : 1;
     progress.lastVisit = today;
   }
-  const save = () => localStorage.setItem(SAVE_KEY, JSON.stringify(progress));
+  const save = () => {
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify(progress)); } catch { /* Storage may be disabled. */ }
+  };
   save();
 
   const panel = document.createElement("section");
@@ -50,9 +53,14 @@ export function createGameSystems(app: HTMLElement, scene: THREE.Scene): GameSys
     <header><b>MINER WATCH</b><button data-close aria-label="Close watch">×</button></header>
     <div class="progress-stats"></div>
     <div class="game-panel-actions">
-      <button data-tab="levels">LEVEL LADDER</button><button data-tab="board">STREAK BOARD</button><button data-tab="leaderboard">LEADERBOARD</button>
-      <button data-tab="events">HOLIDAY EVENTS</button><button data-tab="settings">COMFORT</button><button data-buy-level>BUY LEVEL · 50</button>
+      <button data-tab="levels">LEVEL LADDER</button>
+      <button data-tab="board">STREAK BOARD</button>
+      <button data-tab="leaderboard">LEADERBOARD</button>
+      <button data-tab="events">HOLIDAY EVENTS</button>
+      <button data-tab="settings">COMFORT</button>
+      <button data-buy-level>BUY LEVEL · 50</button>
     </div>
+    <p class="terminal-hint">Visit the Ore-Nuts terminal to spend currency.</p>
     <div class="game-panel-content"></div>`;
   app.append(panel);
   const watch = document.createElement("button");
@@ -62,6 +70,7 @@ export function createGameSystems(app: HTMLElement, scene: THREE.Scene): GameSys
   app.append(watch);
   const stats = panel.querySelector<HTMLDivElement>(".progress-stats")!;
   const content = panel.querySelector<HTMLDivElement>(".game-panel-content")!;
+  const hint = panel.querySelector<HTMLParagraphElement>(".terminal-hint")!;
   const currentLevel = () => Math.min(19, Math.floor(progress.xp / XP_PER_LEVEL));
   const renderStats = () => {
     stats.innerHTML = `<strong>Level ${currentLevel() + 1}/20 · ${LEVELS[currentLevel()]}</strong><span>${progress.xp % XP_PER_LEVEL}/${XP_PER_LEVEL} XP</span><span>${progress.oreNuts} Ore-Nuts</span>`;
@@ -72,21 +81,21 @@ export function createGameSystems(app: HTMLElement, scene: THREE.Scene): GameSys
         `<div class="ladder-row ${index === currentLevel() ? "current" : ""}"><span>${index + 1}. ${name}</span><small>${index * XP_PER_LEVEL} XP</small></div>`
       ).join("");
     } else if (tab === "board") {
-      content.innerHTML = `<h3>Daily streak</h3><p class="big-stat">${progress.streak} days</p><p>Best parkour tower: floor ${progress.bestTower}</p><p class="muted">This board currently shows progress saved on this device.</p>`;
+      content.innerHTML = `<h3>Daily streak</h3><p class="big-stat">${progress.streak} days</p><p>Best parkour tower: floor ${progress.bestTower}</p><p class="muted">Progress is currently saved on this device.</p>`;
     } else if (tab === "leaderboard") {
-      content.innerHTML = `<h3>Mine leaderboard</h3><div class="ladder-row current"><span>1. You · Level ${currentLevel() + 1}</span><small>${progress.xp} XP</small></div><p class="muted">Local leaderboard preview. Online rankings need shared account profiles.</p>`;
+      content.innerHTML = `<h3>Mine leaderboard</h3><div class="ladder-row current"><span>1. You · Level ${currentLevel() + 1}</span><small>${progress.xp} XP</small></div><p class="muted">This is a local leaderboard. Online rankings require player accounts and shared profile storage.</p>`;
     } else if (tab === "events") {
       const month = new Date().getMonth();
       const event = month === 11 ? "Winter Mine Festival" : month === 9 ? "Harvest Caverns" : month === 1 ? "Crystal Hearts Week" : "Daily Mine Challenge";
-      content.innerHTML = `<h3>${event}</h3><p>Today's mine event is active. Explore the mine and collect Ore-Nuts.</p><p class="muted">Events rotate automatically with the calendar.</p>`;
+      content.innerHTML = `<h3>${event}</h3><p>Today's calendar event is active. Explore the mine and climb the tower.</p><p class="muted">The event theme changes automatically with the calendar.</p>`;
     } else {
-      content.innerHTML = `<h3>Comfort settings</h3><label class="setting-row"><input type="checkbox" data-comfort> Reduce screen shake</label><label class="setting-row"><input type="checkbox" data-motion> Reduce menu motion</label><p class="muted">Comfort options only affect your local view.</p>`;
-      const comfort = content.querySelector<HTMLInputElement>("[data-comfort]");
-      const motion = content.querySelector<HTMLInputElement>("[data-motion]");
-      comfort!.checked = localStorage.getItem("shafted-comfort-shake") === "1";
-      motion!.checked = localStorage.getItem("shafted-comfort-motion") === "1";
-      comfort!.addEventListener("change", () => localStorage.setItem("shafted-comfort-shake", comfort!.checked ? "1" : "0"));
-      motion!.addEventListener("change", () => localStorage.setItem("shafted-comfort-motion", motion!.checked ? "1" : "0"));
+      content.innerHTML = `<h3>Comfort settings</h3><label class="setting-row"><input type="checkbox" data-comfort> Reduce screen shake</label><label class="setting-row"><input type="checkbox" data-motion> Reduce menu motion</label><p class="muted">These options affect your local view only.</p>`;
+      const comfort = content.querySelector<HTMLInputElement>("[data-comfort]")!;
+      const motion = content.querySelector<HTMLInputElement>("[data-motion]")!;
+      comfort.checked = localStorage.getItem("shafted-comfort-shake") === "1";
+      motion.checked = localStorage.getItem("shafted-comfort-motion") === "1";
+      comfort.addEventListener("change", () => localStorage.setItem("shafted-comfort-shake", comfort.checked ? "1" : "0"));
+      motion.addEventListener("change", () => localStorage.setItem("shafted-comfort-motion", motion.checked ? "1" : "0"));
     }
   };
   renderStats();
@@ -96,6 +105,17 @@ export function createGameSystems(app: HTMLElement, scene: THREE.Scene): GameSys
   panel.querySelectorAll<HTMLButtonElement>("[data-tab]").forEach((button) =>
     button.addEventListener("click", () => renderTab(button.dataset.tab ?? "levels"))
   );
+  panel.querySelector<HTMLButtonElement>("[data-buy-level]")?.addEventListener("click", () => {
+    if (progress.oreNuts < 50 || currentLevel() >= 19) {
+      content.innerHTML = "<p>You need 50 Ore-Nuts and an available level.</p>";
+      return;
+    }
+    progress.oreNuts -= 50;
+    progress.xp = Math.max(progress.xp, (currentLevel() + 1) * XP_PER_LEVEL);
+    save();
+    renderStats();
+    renderTab("levels");
+  });
 
   const terminal = new THREE.Group();
   terminal.name = "OreNutsTerminal";
@@ -113,41 +133,37 @@ export function createGameSystems(app: HTMLElement, scene: THREE.Scene): GameSys
 
   const tower = new THREE.Group();
   tower.name = "ParkourTower";
+  const towerBodies: CANNON.Body[] = [];
   const stone = new THREE.MeshStandardMaterial({ color: "#625a49", roughness: 0.95 });
   const accent = new THREE.MeshStandardMaterial({ color: "#d6a74f", metalness: 0.35, roughness: 0.5 });
   for (let i = 0; i < 12; i++) {
-    const platform = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.28, 2.2), i % 3 === 0 ? accent : stone);
     const angle = i * 0.78;
-    platform.position.set(Math.cos(angle) * 2.1, 0.4 + i * 1.15, Math.sin(angle) * 2.1 - 8);
+    const x = Math.cos(angle) * 2.1;
+    const y = 0.4 + i * 1.15;
+    const z = Math.sin(angle) * 2.1 - 8;
+    const platform = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.28, 2.2), i % 3 === 0 ? accent : stone);
+    platform.position.set(x, y, z);
     platform.rotation.y = -angle;
     platform.castShadow = true;
     platform.receiveShadow = true;
     tower.add(platform);
+    const platformBody = new CANNON.Body({ mass: 0, shape: new CANNON.Box(new CANNON.Vec3(1.1, 0.14, 1.1)), position: new CANNON.Vec3(x, y, z) });
+    platformBody.quaternion.setFromEuler(0, -angle, 0);
+    world.addBody(platformBody);
+    towerBodies.push(platformBody);
   }
   const towerBase = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.8, 0.6, 8), accent);
   towerBase.position.set(0, 0.3, -8);
   tower.add(towerBase);
   scene.add(tower);
 
-  let terminalCooldown = 0;
   let lastTowerFloor = 0;
   return {
-    update(delta, elapsed, playerPosition) {
-      terminalCooldown = Math.max(0, terminalCooldown - delta);
+    update(_delta, elapsed, playerPosition) {
       terminal.rotation.y = Math.sin(elapsed * 0.35) * 0.04;
-      const distance = playerPosition.distanceTo(terminal.position);
-      if (distance < 2 && terminalCooldown === 0) {
-        terminalCooldown = 1.2;
-        const accepted = window.confirm("Ore-Nuts terminal
-Spend 50 Ore-Nuts to gain one level?");
-        if (accepted && progress.oreNuts >= 50 && currentLevel() < 19) {
-          progress.oreNuts -= 50;
-          progress.xp = Math.max(progress.xp, (currentLevel() + 1) * XP_PER_LEVEL);
-          save(); renderStats(); renderTab("levels");
-        } else if (accepted) {
-          window.alert("You need 50 Ore-Nuts and room to level up.");
-        }
-      }
+      const nearTerminal = Math.hypot(playerPosition.x - terminal.position.x, playerPosition.z - terminal.position.z) < 2.2;
+      hint.classList.toggle("visible", nearTerminal);
+      if (nearTerminal) panel.classList.add("open");
       const towerDistance = Math.hypot(playerPosition.x, playerPosition.z + 8);
       if (towerDistance < 3.2 && playerPosition.y > 0.5) {
         const floor = Math.min(12, Math.max(1, Math.floor(playerPosition.y / 1.15) + 1));
@@ -156,12 +172,18 @@ Spend 50 Ore-Nuts to gain one level?");
           progress.bestTower = Math.max(progress.bestTower, floor);
           progress.xp += 15;
           progress.oreNuts += 10;
-          save(); renderStats();
+          save();
+          renderStats();
         }
-      } else if (playerPosition.y < 0.8) lastTowerFloor = 0;
+      } else if (playerPosition.y < 0.8) {
+        lastTowerFloor = 0;
+      }
     },
     dispose() {
-      panel.remove(); watch.remove(); scene.remove(terminal, tower);
+      panel.remove();
+      watch.remove();
+      scene.remove(terminal, tower);
+      for (const body of towerBodies) world.removeBody(body);
     }
   };
 }
