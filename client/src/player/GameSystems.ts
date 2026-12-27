@@ -50,7 +50,7 @@ export function createGameSystems(app: HTMLElement, scene: THREE.Scene): GameSys
     <header><b>MINER WATCH</b><button data-close aria-label="Close watch">×</button></header>
     <div class="progress-stats"></div>
     <div class="game-panel-actions">
-      <button data-tab="levels">LEVEL LADDER</button><button data-tab="board">STREAK BOARD</button>
+      <button data-tab="levels">LEVEL LADDER</button><button data-tab="board">STREAK BOARD</button><button data-tab="leaderboard">LEADERBOARD</button>
       <button data-tab="events">HOLIDAY EVENTS</button><button data-tab="settings">COMFORT</button><button data-buy-level>BUY LEVEL · 50</button>
     </div>
     <div class="game-panel-content"></div>`;
@@ -73,7 +73,7 @@ export function createGameSystems(app: HTMLElement, scene: THREE.Scene): GameSys
       ).join("");
     } else if (tab === "board") {
       content.innerHTML = `<h3>Daily streak</h3><p class="big-stat">${progress.streak} days</p><p>Best parkour tower: floor ${progress.bestTower}</p><p class="muted">This board currently shows progress saved on this device.</p>`;
-    } else if (tab === "events") {
+    } else if (tab === "leaderboard") {\n      content.innerHTML = `<h3>Mine leaderboard</h3><div class="ladder-row current"><span>1. You · Level ${currentLevel() + 1}</span><small>${progress.xp} XP</small></div><p class="muted">Local leaderboard preview. Online rankings need shared account profiles.</p>`;\n    } else if (tab === "events") {
       const month = new Date().getMonth();
       const event = month === 11 ? "Winter Mine Festival" : month === 9 ? "Harvest Caverns" : month === 1 ? "Crystal Hearts Week" : "Daily Mine Challenge";
       content.innerHTML = `<h3>${event}</h3><p>Today's mine event is active. Explore the mine and collect Ore-Nuts.</p><p class="muted">Events rotate automatically with the calendar.</p>`;
