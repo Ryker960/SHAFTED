@@ -6,6 +6,7 @@ import { WebSocket, WebSocketServer } from "ws";
 const port = Number(process.env.PORT ?? 2567);
 const players = new Map<WebSocket, PlayerState>();
 const lastInputAt = new Map<WebSocket, number>();
+const rateWindows = new Map<WebSocket, { startedAt: number; count: number }>();
 const httpServer = createServer((request, response) => {
   if (request.url === "/health") {
     response.writeHead(200, { "content-type": "application/json" });
@@ -62,7 +63,7 @@ sockets.on("connection", (socket) => {
         jawOpen: 0
       };
       players.set(socket, joined);
-      lastInputAt.set(socket, Date.now());
+      lastInputAt.set(socket, Date.now());\n      rateWindows.set(socket, { startedAt: Date.now(), count: 0 });
       send(socket, { type: "welcome", id: joined.id, players: [...players.values()] });
       broadcast({ type: "playerJoined", player: joined }, socket);
       return;
@@ -96,7 +97,7 @@ sockets.on("connection", (socket) => {
     const player = players.get(socket);
     if (!player) return;
     players.delete(socket);
-    lastInputAt.delete(socket);
+    lastInputAt.delete(socket);\n    rateWindows.delete(socket);
     broadcast({ type: "playerLeft", id: player.id });
   });
 });
