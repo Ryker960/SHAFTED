@@ -88,7 +88,9 @@ export function createWardrobe(app: HTMLElement, avatar: PlayerAvatar, scene: TH
   for (const key of ["r", "g", "b"]) panel.querySelector<HTMLInputElement>(`[data-${key}]`)?.addEventListener("input", readRgb);
 
   let headItem: THREE.Object3D | null = null;
-  let badgeItem: THREE.Object3D | null = null;\n  let faceItem: THREE.Object3D | null = null;\n  let backItem: THREE.Object3D | null = null;
+  let badgeItem: THREE.Object3D | null = null;
+  let faceItem: THREE.Object3D | null = null;
+  let backItem: THREE.Object3D | null = null;
   let pet: THREE.Group | null = null;
   let petPerched = false;
   let patPulse = 0;
@@ -115,7 +117,30 @@ export function createWardrobe(app: HTMLElement, avatar: PlayerAvatar, scene: TH
         point.position.set(Math.cos(angle) * 0.17, 0.09, Math.sin(angle) * 0.17);
         group.add(point);
       }
-    } else if (kind === "glasses") {\n      const frame = new THREE.MeshStandardMaterial({ color: "#27231d", metalness: 0.35, roughness: 0.35 });\n      const lens = new THREE.MeshStandardMaterial({ color: "#79b8c2", transparent: true, opacity: 0.45, metalness: 0.2, roughness: 0.2 });\n      for (const side of [-1, 1]) {\n        const ring = new THREE.Mesh(new THREE.TorusGeometry(0.075, 0.012, 6, 12), frame);\n        ring.position.set(side * 0.095, 0, 0);\n        group.add(ring);\n        const glass = new THREE.Mesh(new THREE.CircleGeometry(0.066, 12), lens);\n        glass.position.set(side * 0.095, 0, -0.008);\n        group.add(glass);\n      }\n      const bridge = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.014, 0.018), frame);\n      group.add(bridge);\n    } else if (kind === "plush") {\n      const fur = new THREE.MeshStandardMaterial({ color: "#bd8b62", roughness: 0.95 });\n      const body = new THREE.Mesh(new THREE.SphereGeometry(0.14, 8, 7), fur);\n      body.scale.set(0.85, 1.1, 0.55);\n      group.add(body);\n      for (const side of [-1, 1]) {\n        const ear = new THREE.Mesh(new THREE.SphereGeometry(0.055, 7, 6), fur);\n        ear.position.set(side * 0.09, 0.12, 0);\n        group.add(ear);\n      }\n    } else if (kind === "star" || kind === "gem") {
+    } else if (kind === "glasses") {
+      const frame = new THREE.MeshStandardMaterial({ color: "#27231d", metalness: 0.35, roughness: 0.35 });
+      const lens = new THREE.MeshStandardMaterial({ color: "#79b8c2", transparent: true, opacity: 0.45, metalness: 0.2, roughness: 0.2 });
+      for (const side of [-1, 1]) {
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(0.075, 0.012, 6, 12), frame);
+        ring.position.set(side * 0.095, 0, 0);
+        group.add(ring);
+        const glass = new THREE.Mesh(new THREE.CircleGeometry(0.066, 12), lens);
+        glass.position.set(side * 0.095, 0, -0.008);
+        group.add(glass);
+      }
+      const bridge = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.014, 0.018), frame);
+      group.add(bridge);
+    } else if (kind === "plush") {
+      const fur = new THREE.MeshStandardMaterial({ color: "#bd8b62", roughness: 0.95 });
+      const body = new THREE.Mesh(new THREE.SphereGeometry(0.14, 8, 7), fur);
+      body.scale.set(0.85, 1.1, 0.55);
+      group.add(body);
+      for (const side of [-1, 1]) {
+        const ear = new THREE.Mesh(new THREE.SphereGeometry(0.055, 7, 6), fur);
+        ear.position.set(side * 0.09, 0.12, 0);
+        group.add(ear);
+      }
+    } else if (kind === "star" || kind === "gem") {
       const material = new THREE.MeshStandardMaterial({ color: kind === "star" ? "#e8bd55" : "#55b8c8", metalness: 0.3, roughness: 0.35 });
       const shape = new THREE.Mesh(kind === "star" ? new THREE.OctahedronGeometry(0.12) : new THREE.DodecahedronGeometry(0.12), material);
       group.add(shape);
@@ -128,7 +153,17 @@ export function createWardrobe(app: HTMLElement, avatar: PlayerAvatar, scene: TH
     headItem = makeGear(button.dataset.gear ?? "none");
     if (headItem) avatar.sockets.HeadHatSocket.add(headItem);
   }));
-  panel.querySelectorAll<HTMLButtonElement>("[data-face]").forEach((button) => button.addEventListener("click", () => {\n    clearItem(faceItem);\n    faceItem = makeGear(button.dataset.face ?? "none");\n    if (faceItem) avatar.sockets.FaceSocket.add(faceItem);\n  }));\n  panel.querySelectorAll<HTMLButtonElement>("[data-back]").forEach((button) => button.addEventListener("click", () => {\n    clearItem(backItem);\n    backItem = makeGear(button.dataset.back ?? "none");\n    if (backItem) avatar.sockets.BackPackSocket.add(backItem);\n  }));\n  panel.querySelectorAll<HTMLButtonElement>("[data-badge]").forEach((button) => button.addEventListener("click", () => {
+  panel.querySelectorAll<HTMLButtonElement>("[data-face]").forEach((button) => button.addEventListener("click", () => {
+    clearItem(faceItem);
+    faceItem = makeGear(button.dataset.face ?? "none");
+    if (faceItem) avatar.sockets.FaceSocket.add(faceItem);
+  }));
+  panel.querySelectorAll<HTMLButtonElement>("[data-back]").forEach((button) => button.addEventListener("click", () => {
+    clearItem(backItem);
+    backItem = makeGear(button.dataset.back ?? "none");
+    if (backItem) avatar.sockets.BackPackSocket.add(backItem);
+  }));
+  panel.querySelectorAll<HTMLButtonElement>("[data-badge]").forEach((button) => button.addEventListener("click", () => {
     clearItem(badgeItem);
     badgeItem = makeGear(button.dataset.badge ?? "none");
     if (badgeItem) avatar.sockets.ChestBadgeSocket.add(badgeItem);
