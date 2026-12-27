@@ -96,7 +96,7 @@ playerSpace.add(camera);
 const localAvatar = buildPlayerAvatar({ localView: true });
 playerSpace.add(localAvatar.root);
 const wardrobe = createWardrobe(app, localAvatar, scene, playerSpace);
-const gameSystems = createGameSystems(app, scene);
+const gameSystems = createGameSystems(app, scene, world);
 const leftController = renderer.xr.getController(0);
 const rightController = renderer.xr.getController(1);
 playerSpace.add(leftController, rightController);
