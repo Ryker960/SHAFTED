@@ -32,7 +32,7 @@ export function createWardrobe(app: HTMLElement, avatar: PlayerAvatar, scene: TH
       <button data-badge="star">Star</button><button data-badge="gem">Gem</button><button data-badge="none">Clear</button>
     </div></div>
     <div class="wardrobe-section"><span>COMPANION</span><div class="gear-row">
-      <button data-pet="mole">Mole</button><button data-pet="orb">Glow orb</button><button data-pet="none">None</button><button data-pet-mode="perch">Perch</button><button data-pet-mode="follow">Follow</button><button data-pat>Pat</button>
+      <button data-pet="mole">Mole</button><button data-pet="orb">Glow orb</button><button data-pet="none">None</button><button data-pet-mode="perch">Perch</button><button data-pet-mode="follow">Follow</button><button data-pat>Pat</button><button data-pet-mode="perch">Perch</button><button data-pet-mode="follow">Follow</button><button data-pat>Pat</button>
     </div></div>
     <p class="wardrobe-note">Your choices apply to your current avatar.</p>`;
   app.append(panel);
@@ -154,7 +154,24 @@ export function createWardrobe(app: HTMLElement, avatar: PlayerAvatar, scene: TH
       }
     }
     scene.add(pet);
+    petPerched = false;
   }));
+  panel.querySelector<HTMLButtonElement>('[data-pet-mode="perch"]')?.addEventListener("click", () => {
+    if (!pet) return;
+    petPerched = true;
+    pet.parent?.remove(pet);
+    avatar.sockets.LeftForearmPerchSocket.add(pet);
+    pet.position.set(0, 0.16, 0);
+  });
+  panel.querySelector<HTMLButtonElement>('[data-pet-mode="follow"]')?.addEventListener("click", () => {
+    if (!pet) return;
+    petPerched = false;
+    pet.parent?.remove(pet);
+    scene.add(pet);
+  });
+  panel.querySelector<HTMLButtonElement>("[data-pat]")?.addEventListener("click", () => {
+    if (pet) patPulse = 0.45;
+  });
 
   const toggle = document.createElement("button");
   toggle.className = "wardrobe-toggle";
@@ -176,8 +193,14 @@ export function createWardrobe(app: HTMLElement, avatar: PlayerAvatar, scene: TH
   scene.add(mirrorFrame);
 
   return {
-    update(_delta, elapsed) {
-      if (!pet) return;
+    update(delta, elapsed) {
+      if (!pet || petPerched) return;
+      if (patPulse > 0) {
+        patPulse = Math.max(0, patPulse - delta);
+        pet.scale.setScalar(1 + Math.sin((0.45 - patPulse) * 18) * 0.12);
+      } else {
+        pet.scale.setScalar(1);
+      }
       const playerPosition = playerSpace.getWorldPosition(new THREE.Vector3());
       pet.position.set(
         playerPosition.x + Math.sin(elapsed * 2.1) * 0.32 + 0.55,
