@@ -132,7 +132,7 @@ export function createWardrobe(app: HTMLElement, avatar: PlayerAvatar, scene: TH
     if (badgeItem) avatar.sockets.ChestBadgeSocket.add(badgeItem);
   }));
   panel.querySelectorAll<HTMLButtonElement>("[data-pet]").forEach((button) => button.addEventListener("click", () => {
-    if (pet) scene.remove(pet);
+    if (pet) pet.parent?.remove(pet);
     pet = null;
     const kind = button.dataset.pet;
     if (kind === "none") return;
