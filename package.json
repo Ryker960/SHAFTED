@@ -1,0 +1,22 @@
+{
+  "name": "shafted",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": [
+    "client",
+    "server",
+    "shared"
+  ],
+  "scripts": {
+    "dev": "concurrently -k -n server,client -c yellow,cyan \"npm:dev --workspace @shafted/server\" \"npm:dev --workspace @shafted/client\"",
+    "build": "npm run build --workspace @shafted/shared && npm run build --workspace @shafted/server && npm run build --workspace @shafted/client",
+    "typecheck": "npm run typecheck --workspace @shafted/shared && npm run typecheck --workspace @shafted/server && npm run typecheck --workspace @shafted/client"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1",
+    "typescript": "^5.9.3"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
