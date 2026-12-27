@@ -32,7 +32,7 @@ export function createWardrobe(app: HTMLElement, avatar: PlayerAvatar, scene: TH
       <button data-badge="star">Star</button><button data-badge="gem">Gem</button><button data-badge="none">Clear</button>
     </div></div>
     <div class="wardrobe-section"><span>COMPANION</span><div class="gear-row">
-      <button data-pet="mole">Mole</button><button data-pet="orb">Glow orb</button><button data-pet="none">None</button>
+      <button data-pet="mole">Mole</button><button data-pet="orb">Glow orb</button><button data-pet="none">None</button><button data-pet-mode="perch">Perch</button><button data-pet-mode="follow">Follow</button><button data-pat>Pat</button>
     </div></div>
     <p class="wardrobe-note">Your choices apply to your current avatar.</p>`;
   app.append(panel);
@@ -89,7 +89,7 @@ export function createWardrobe(app: HTMLElement, avatar: PlayerAvatar, scene: TH
 
   let headItem: THREE.Object3D | null = null;
   let badgeItem: THREE.Object3D | null = null;
-  let pet: THREE.Group | null = null;
+  let pet: THREE.Group | null = null;\n  let petPerched = false;\n  let patPulse = 0;
   const clearItem = (item: THREE.Object3D | null) => {
     if (item?.parent) item.parent.remove(item);
   };
@@ -188,7 +188,7 @@ export function createWardrobe(app: HTMLElement, avatar: PlayerAvatar, scene: TH
       panel.remove();
       toggle.remove();
       scene.remove(mirror, mirrorFrame);
-      if (pet) scene.remove(pet);
+      if (pet) { pet.parent?.remove(pet); scene.remove(pet); }
     }
   };
 }
