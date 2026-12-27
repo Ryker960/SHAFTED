@@ -89,7 +89,9 @@ export function createWardrobe(app: HTMLElement, avatar: PlayerAvatar, scene: TH
 
   let headItem: THREE.Object3D | null = null;
   let badgeItem: THREE.Object3D | null = null;
-  let pet: THREE.Group | null = null;\n  let petPerched = false;\n  let patPulse = 0;
+  let pet: THREE.Group | null = null;
+  let petPerched = false;
+  let patPulse = 0;
   const clearItem = (item: THREE.Object3D | null) => {
     if (item?.parent) item.parent.remove(item);
   };
