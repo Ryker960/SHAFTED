@@ -39,7 +39,9 @@ export function createWardrobe(app: HTMLElement, avatar: PlayerAvatar, scene: TH
 
   const colorTargets: THREE.Mesh[] = [];
   avatar.root.traverse((object) => {
-    if (object instanceof THREE.Mesh && ["UpperTorso", "Head", "LeftUpperArm", "RightUpperArm", "LeftForearm", "RightForearm"].includes(object.name)) {
+    if (!(object instanceof THREE.Mesh)) return;
+    const materials = Array.isArray(object.material) ? object.material : [object.material];
+    if (materials.some((material) => "color" in material && material.color instanceof THREE.Color && material.color.getHexString() === "51493d")) {
       colorTargets.push(object);
     }
   });
