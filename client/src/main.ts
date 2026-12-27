@@ -6,6 +6,7 @@ import { ArmLocomotion } from "./player/ArmLocomotion";
 import { DesktopControls } from "./player/DesktopControls";
 import { buildPlayerAvatar, type PlayerAvatar } from "./player/PlayerAvatarBuilder";
 import { SpatialAudio } from "./player/SpatialAudio";
+import { createWardrobe } from "./player/Wardrobe";
 import "./style.css";
 
 const app = document.querySelector<HTMLDivElement>("#app");
@@ -93,6 +94,7 @@ scene.add(playerSpace);
 playerSpace.add(camera);
 const localAvatar = buildPlayerAvatar({ localView: true });
 playerSpace.add(localAvatar.root);
+const wardrobe = createWardrobe(app, localAvatar, scene);
 const leftController = renderer.xr.getController(0);
 const rightController = renderer.xr.getController(1);
 playerSpace.add(leftController, rightController);
@@ -196,6 +198,7 @@ renderer.setAnimationLoop((time) => {
   world.step(1 / 60, delta, 3);
   playerSpace.position.set(playerBody.position.x, 0, playerBody.position.z);
   localAvatar.root.rotation.y = camera.rotation.y;
+  wardrobe.update(delta, time / 1000);
 
   if (!renderer.xr.isPresenting) desktopControls.update(delta);
   const handControllers = [leftController, rightController].flatMap((object) => {
@@ -252,4 +255,5 @@ window.addEventListener("beforeunload", () => {
   socket.close();
   desktopControls.dispose();
   spatialAudio.dispose();
+  wardrobe.dispose();
 });
