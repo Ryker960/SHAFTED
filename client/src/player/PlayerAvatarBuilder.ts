@@ -93,6 +93,32 @@ export function buildPlayerAvatar(options: { color?: THREE.ColorRepresentation; 
   skull.scale.set(1, 1.08, 0.92);
   skull.castShadow = true;
   head.add(skull);
+
+  // Add gorilla facial structure and ear details.
+  const earMaterial = new THREE.MeshStandardMaterial({ color: "#443b32", roughness: 0.95, flatShading: true });
+  for (const side of [-1, 1]) {
+    const ear = new THREE.Mesh(new THREE.SphereGeometry(0.075, 8, 6), fur);
+    ear.position.set(side * 0.275, -0.005, -0.005);
+    ear.scale.set(0.72, 1.05, 0.48);
+    head.add(ear);
+    const innerEar = new THREE.Mesh(new THREE.SphereGeometry(0.038, 7, 5), earMaterial);
+    innerEar.position.set(side * 0.294, -0.005, -0.027);
+    innerEar.scale.set(0.7, 1, 0.45);
+    head.add(innerEar);
+    const nostril = new THREE.Mesh(new THREE.SphereGeometry(0.018, 6, 5), darkFur);
+    nostril.position.set(side * 0.045, -0.065, -0.365);
+    nostril.scale.set(1, 0.7, 0.55);
+    head.add(nostril);
+  }
+  const chestPatch = new THREE.Mesh(
+    new THREE.SphereGeometry(0.255, 9, 7),
+    new THREE.MeshStandardMaterial({ color: "#777064", roughness: 1, flatShading: true })
+  );
+  chestPatch.name = "ChestFur";
+  chestPatch.position.set(0, 1.17, -0.275);
+  chestPatch.scale.set(1.08, 0.78, 0.22);
+  chestPatch.castShadow = true;
+  root.add(chestPatch);
   const muzzle = new THREE.Mesh(new THREE.SphereGeometry(0.17, 8, 6), faceMaterial);
   muzzle.position.set(0, -0.07, -0.235);
   muzzle.scale.set(1.1, 0.72, 0.8);
@@ -152,6 +178,22 @@ export function buildPlayerAvatar(options: { color?: THREE.ColorRepresentation; 
     }
   };
   root.add(leftUpper, leftLower, leftHand, rightUpper, rightLower, rightHand);
+
+  // Three rounded fingers and a thumb on each hand for a clearer gorilla silhouette.
+  for (const hand of [leftHand, rightHand]) {
+    for (let finger = 0; finger < 3; finger += 1) {
+      const digit = new THREE.Mesh(new THREE.CapsuleGeometry(0.025, 0.075, 2, 5), darkFur);
+      digit.name = `Finger${finger + 1}`;
+      digit.rotation.z = (finger - 1) * 0.18;
+      digit.position.set((finger - 1) * 0.052, -0.075, -0.045);
+      hand.add(digit);
+    }
+    const thumb = new THREE.Mesh(new THREE.CapsuleGeometry(0.027, 0.065, 2, 5), darkFur);
+    thumb.name = "Thumb";
+    thumb.rotation.z = -0.85;
+    thumb.position.set(-0.09, -0.015, -0.015);
+    hand.add(thumb);
+  }
 
   const headHatSocket = createSocket("HeadHatSocket", head, new THREE.Vector3(0, 0.28, 0));
   const faceSocket = createSocket("FaceSocket", head, new THREE.Vector3(0, 0, -0.34));
