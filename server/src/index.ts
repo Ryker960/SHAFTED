@@ -5,6 +5,7 @@ import { WebSocket, WebSocketServer } from "ws";
 
 const port = Number(process.env.PORT ?? 2567);
 const players = new Map<WebSocket, PlayerState>();
+const lastInputAt = new Map<WebSocket, number>();
 const httpServer = createServer((request, response) => {
   if (request.url === "/health") {
     response.writeHead(200, { "content-type": "application/json" });
@@ -56,11 +57,12 @@ sockets.on("connection", (socket) => {
       const joined: PlayerState = {
         id: randomUUID(),
         displayName: message.displayName,
-        position: { x: 0, y: 1.5, z: 3 },
+        position: { x: 0, y: 0.35, z: 0 },
         yaw: 0,
         jawOpen: 0
       };
       players.set(socket, joined);
+      lastInputAt.set(socket, Date.now());
       send(socket, { type: "welcome", id: joined.id, players: [...players.values()] });
       broadcast({ type: "playerJoined", player: joined }, socket);
       return;
@@ -70,8 +72,23 @@ sockets.on("connection", (socket) => {
       send(socket, { type: "error", message: "Join the room before sending input." });
       return;
     }
-    player.position = message.position;
-    player.yaw = message.yaw;
+    const now = Date.now();
+    const elapsed = Math.min(0.25, Math.max(1 / 120, (now - (lastInputAt.get(socket) ?? now)) / 1000));
+    lastInputAt.set(socket, now);
+    const offset = {
+      x: message.position.x - player.position.x,
+      y: message.position.y - player.position.y,
+      z: message.position.z - player.position.z
+    };
+    const distance = Math.hypot(offset.x, offset.y, offset.z);
+    const maxTravel = 12 * elapsed;
+    const scale = distance > maxTravel ? maxTravel / distance : 1;
+    player.position = {
+      x: player.position.x + offset.x * scale,
+      y: player.position.y + offset.y * scale,
+      z: player.position.z + offset.z * scale
+    };
+    player.yaw = Math.atan2(Math.sin(message.yaw), Math.cos(message.yaw));
     player.jawOpen = message.jawOpen;
   });
 
@@ -79,6 +96,7 @@ sockets.on("connection", (socket) => {
     const player = players.get(socket);
     if (!player) return;
     players.delete(socket);
+    lastInputAt.delete(socket);
     broadcast({ type: "playerLeft", id: player.id });
   });
 });

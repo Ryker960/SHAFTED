@@ -1,8 +1,6 @@
-@import url("https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap");
-
 :root {
   color-scheme: dark;
-  font-family: "IBM Plex Mono", monospace;
+  font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
   background: #10110e;
   color: #e8e4d8;
   font-synthesis: none;
@@ -26,8 +24,8 @@ canvas { display: block; width: 100%; height: 100%; }
   pointer-events: none;
 }
 
-.brand { color: #dca747; font: 700 28px "Barlow Condensed", sans-serif; letter-spacing: .12em; }
-.brand span { color: #b8b29e; font: 500 12px "IBM Plex Mono", monospace; letter-spacing: .08em; }
+.brand { color: #dca747; font: 700 28px "Arial Narrow", Impact, sans-serif; letter-spacing: .12em; }
+.brand span { color: #b8b29e; font: 500 12px "SFMono-Regular", Consolas, monospace; letter-spacing: .08em; }
 #connection { color: #b8b29e; font-size: 12px; }
 .controls { display: flex; gap: 8px; }
 button { pointer-events: auto; border: 1px solid #dca747; background: #2c271a; color: #f6d28e; padding: 9px 13px; font: inherit; cursor: pointer; }
