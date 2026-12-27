@@ -5,6 +5,7 @@ export class SpatialAudio {
   private analyser?: AnalyserNode;
   private samples?: Uint8Array<ArrayBuffer>;
   private stream?: MediaStream;
+  private muted = false;
   private readonly listenerPosition = new THREE.Vector3();
   private readonly forward = new THREE.Vector3();
   private readonly up = new THREE.Vector3(0, 1, 0);
@@ -22,6 +23,15 @@ export class SpatialAudio {
     this.context.createMediaStreamSource(this.stream).connect(this.analyser);
     this.startMineHum();
     this.updateListener(camera);
+  }
+
+  setMicrophoneMuted(muted: boolean): void {
+    this.muted = muted;
+    this.stream?.getAudioTracks().forEach((track) => { track.enabled = !muted; });
+  }
+
+  isMicrophoneMuted(): boolean {
+    return this.muted;
   }
 
   getMicVolume(): number {
