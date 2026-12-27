@@ -13,7 +13,7 @@ export interface WardrobeController {
   dispose(): void;
 }
 
-export function createWardrobe(app: HTMLElement, avatar: PlayerAvatar, scene: THREE.Scene): WardrobeController {
+export function createWardrobe(app: HTMLElement, avatar: PlayerAvatar, scene: THREE.Scene, playerSpace: THREE.Object3D): WardrobeController {
   const panel = document.createElement("section");
   panel.className = "wardrobe";
   panel.innerHTML = `
@@ -174,10 +174,11 @@ export function createWardrobe(app: HTMLElement, avatar: PlayerAvatar, scene: TH
   return {
     update(_delta, elapsed) {
       if (!pet) return;
+      const playerPosition = playerSpace.getWorldPosition(new THREE.Vector3());
       pet.position.set(
-        avatar.root.position.x + Math.sin(elapsed * 2.1) * 0.32 + 0.55,
+        playerPosition.x + Math.sin(elapsed * 2.1) * 0.32 + 0.55,
         0.82 + Math.sin(elapsed * 3.2) * 0.08,
-        avatar.root.position.z + 0.42 + Math.cos(elapsed * 2.1) * 0.22
+        playerPosition.z + 0.42 + Math.cos(elapsed * 2.1) * 0.22
       );
       pet.rotation.y = Math.sin(elapsed * 2.1) * 0.35;
     },
