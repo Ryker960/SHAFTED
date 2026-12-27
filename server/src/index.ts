@@ -15,7 +15,7 @@ const httpServer = createServer((request, response) => {
   }
   response.writeHead(404).end();
 });
-const sockets = new WebSocketServer({ server: httpServer, path: "/socket" });
+const sockets = new WebSocketServer({ server: httpServer, path: "/socket", maxPayload: 4096 });
 
 function send(socket: WebSocket, message: ServerMessage): void {
   if (socket.readyState === WebSocket.OPEN) socket.send(JSON.stringify(message));
@@ -33,8 +33,22 @@ sockets.on("connection", (socket) => {
     socket.close(1013, "Room full");
     return;
   }
+  rateWindows.set(socket, { startedAt: Date.now(), count: 0 });
 
   socket.on("message", (data) => {
+    const nowForRate = Date.now();
+    const rate = rateWindows.get(socket);
+    if (!rate || nowForRate - rate.startedAt >= 1000) {
+      rateWindows.set(socket, { startedAt: nowForRate, count: 1 });
+    } else {
+      rate.count += 1;
+      if (rate.count > 40) {
+        send(socket, { type: "error", message: "Too many updates. Slow down." });
+        if (rate.count > 80) socket.close(1008, "Input rate exceeded");
+        return;
+      }
+    }
+
     let raw: unknown;
     try {
       raw = JSON.parse(data.toString());
@@ -63,7 +77,7 @@ sockets.on("connection", (socket) => {
         jawOpen: 0
       };
       players.set(socket, joined);
-      lastInputAt.set(socket, Date.now());\n      rateWindows.set(socket, { startedAt: Date.now(), count: 0 });
+      lastInputAt.set(socket, Date.now());
       send(socket, { type: "welcome", id: joined.id, players: [...players.values()] });
       broadcast({ type: "playerJoined", player: joined }, socket);
       return;
@@ -95,10 +109,12 @@ sockets.on("connection", (socket) => {
 
   socket.on("close", () => {
     const player = players.get(socket);
-    if (!player) return;
-    players.delete(socket);
-    lastInputAt.delete(socket);\n    rateWindows.delete(socket);
-    broadcast({ type: "playerLeft", id: player.id });
+    if (player) {
+      players.delete(socket);
+      lastInputAt.delete(socket);
+      broadcast({ type: "playerLeft", id: player.id });
+    }
+    rateWindows.delete(socket);
   });
 });
 
