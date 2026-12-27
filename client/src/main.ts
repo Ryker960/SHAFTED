@@ -180,11 +180,20 @@ function syncRemotePlayers(): void {
 }
 
 if (microphoneButton) {
+  let microphoneReady = false;
   microphoneButton.addEventListener("click", async () => {
-    microphoneButton.disabled = true;
     try {
-      await spatialAudio.enableMicrophone(camera);
-      microphoneButton.textContent = "Mic enabled";
+      if (!microphoneReady) {
+        microphoneButton.disabled = true;
+        await spatialAudio.enableMicrophone(camera);
+        microphoneReady = true;
+        microphoneButton.disabled = false;
+        microphoneButton.textContent = "Mute mic";
+      } else {
+        const muted = !spatialAudio.isMicrophoneMuted();
+        spatialAudio.setMicrophoneMuted(muted);
+        microphoneButton.textContent = muted ? "Unmute mic" : "Mute mic";
+      }
     } catch (error) {
       microphoneButton.disabled = false;
       connectionLabel.textContent = error instanceof Error ? error.message : "Microphone access failed.";
