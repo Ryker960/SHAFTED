@@ -51,7 +51,7 @@ export function createGameSystems(app: HTMLElement, scene: THREE.Scene): GameSys
     <div class="progress-stats"></div>
     <div class="game-panel-actions">
       <button data-tab="levels">LEVEL LADDER</button><button data-tab="board">STREAK BOARD</button>
-      <button data-tab="events">HOLIDAY EVENTS</button><button data-tab="settings">COMFORT</button>
+      <button data-tab="events">HOLIDAY EVENTS</button><button data-tab="settings">COMFORT</button><button data-buy-level>BUY LEVEL · 50</button>
     </div>
     <div class="game-panel-content"></div>`;
   app.append(panel);
